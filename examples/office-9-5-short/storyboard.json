@@ -1,0 +1,63 @@
+{
+  "title": "Working Harder Won't Get You Promoted",
+  "logline": "Three unwritten 9-5 office rules that matter more than working longer hours.",
+  "mood": "energetic",
+  "scenes": [
+    {
+      "narration": "You can work harder than anyone at your 9-5 and still never get promoted.",
+      "visual_prompt": "Vertical cinematic shot, exhausted young office worker at a desk at 9 AM, cool blue morning light through window blinds casting stripes across the room, glowing monitor, coffee mug, shallow depth of field, 35mm, teal color grade, no text",
+      "motif": "office",
+      "palette": ["#0a1424", "#1d3557", "#457b9d", "#cde8ff"],
+      "camera": "zoom_in",
+      "duration_seconds": 6.5
+    },
+    {
+      "narration": "Because nobody teaches you these 3 office rules.",
+      "visual_prompt": "Vertical shot looking up at a glass corporate tower at morning, reflections of clouds, dramatic low angle, crisp blue tones, no text or logos",
+      "motif": "city",
+      "palette": ["#0b1a2e", "#274c77", "#6096ba", "#e7ecef"],
+      "camera": "pan_up",
+      "duration_seconds": 4.5
+    },
+    {
+      "narration": "Rule 1: Your boss remembers results, not hours. Every Friday, send a three-line recap of your wins.",
+      "visual_prompt": "Vertical close-up of hands typing a short email on a laptop in a bright modern office, late-morning daylight, clean minimal desk, warm neutral grade, no readable text",
+      "motif": "office",
+      "palette": ["#14213d", "#3a506b", "#5bc0be", "#f1faee"],
+      "camera": "zoom_out",
+      "duration_seconds": 7.5
+    },
+    {
+      "narration": "Rule 2: Never say I'm swamped. Say: sure, which task should I drop to make room?",
+      "visual_prompt": "Vertical shot, confident employee calmly talking with a manager across a desk, midday light, glass meeting room, soft bokeh background, natural color grade, no text",
+      "motif": "office",
+      "palette": ["#1b1b2f", "#3d348b", "#7678ed", "#ffe3a3"],
+      "camera": "pan_right",
+      "duration_seconds": 7.0
+    },
+    {
+      "narration": "Rule 3: The meeting before the meeting is the real meeting. Pitch your idea one-on-one first.",
+      "visual_prompt": "Vertical shot, two coworkers chatting quietly by an office window in golden afternoon light, blinds casting warm stripes, candid documentary style, amber grade, no text",
+      "motif": "office",
+      "palette": ["#2b1a12", "#7f4f24", "#dda15e", "#fefae0"],
+      "camera": "pan_left",
+      "duration_seconds": 7.5
+    },
+    {
+      "narration": "And at 5 PM, leave like it was planned, not like you're escaping.",
+      "visual_prompt": "Vertical shot, office worker walking out of a building into a vivid orange and purple sunset skyline, confident stride, lens flare, cinematic, no text",
+      "motif": "city",
+      "palette": ["#1a0f2e", "#6a2c70", "#f08a5d", "#ffd6a5"],
+      "camera": "zoom_in",
+      "duration_seconds": 6.0
+    },
+    {
+      "narration": "Follow for part 2. Rule 4 is the one HR hopes you never hear.",
+      "visual_prompt": "Vertical shot, city lights blurred into warm bokeh at dusk seen through an office window, moody and intriguing, shallow depth of field, no text",
+      "motif": "bokeh",
+      "palette": ["#120d1f", "#3c1f4a", "#f08a5d", "#ffcf7a"],
+      "camera": "zoom_out",
+      "duration_seconds": 6.0
+    }
+  ]
+}

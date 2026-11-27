@@ -6,7 +6,7 @@ from typing import List, Literal
 
 from pydantic import BaseModel, Field
 
-Motif = Literal["aurora", "cosmos", "mountains", "ocean", "city", "bokeh", "geometric"]
+Motif = Literal["aurora", "cosmos", "mountains", "ocean", "city", "bokeh", "geometric", "office"]
 CameraMove = Literal["zoom_in", "zoom_out", "pan_left", "pan_right", "pan_up", "static"]
 Mood = Literal["epic", "calm", "hopeful", "mysterious", "energetic", "melancholic"]
 

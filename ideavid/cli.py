@@ -16,7 +16,7 @@ from .render import build_timeline, render_video
 from .storyboard import offline_storyboard, write_storyboard
 from .visuals import make_scene_source
 
-ASPECTS = {"16:9": (1280, 720), "9:16": (720, 1280), "1:1": (1080, 1080)}
+ASPECTS = {"16:9": (1280, 720), "9:16": (1080, 1920), "1:1": (1080, 1080)}
 XFADE, LEAD = 0.7, 0.4
 
 

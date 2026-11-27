@@ -87,12 +87,26 @@ class VideoSource:
 # --------------------------------------------------------------------------- overlays
 
 def caption_chunks(text: str, max_words: int = 7) -> list[str]:
-    words = text.split()
-    return [" ".join(words[i:i + max_words]) for i in range(0, len(words), max_words)] or [""]
+    """Split at sentence/clause punctuation first, then cap chunk length, keeping phrases intact."""
+    import re
+    chunks = []
+    for clause in re.split(r"(?<=[.!?:;,])\s+", text.strip()):
+        words = clause.split()
+        n = max(1, -(-len(words) // max_words))  # ceil: number of chunks for this clause
+        size = -(-len(words) // n)               # balance chunk sizes
+        chunks += [" ".join(words[i:i + size]) for i in range(0, len(words), size)]
+    # merge tiny leftovers ("Say:") into the next chunk
+    merged = []
+    for c in chunks:
+        if merged and len(merged[-1].split()) == 1 and len(merged[-1].split()) + len(c.split()) <= max_words:
+            merged[-1] = f"{merged[-1]} {c}"
+        else:
+            merged.append(c)
+    return merged or [""]
 
 
 def render_caption(text: str, w: int, h: int) -> Image.Image:
-    size = max(22, int(min(w, h) * 0.045))
+    size = max(22, int(min(w, h) * (0.062 if h > w else 0.045)))
     font = load_font(size)
     draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
     # wrap to 80% of width
@@ -110,7 +124,7 @@ def render_caption(text: str, w: int, h: int) -> Image.Image:
     box_h = line_h * len(lines) + int(size * 0.6)
     layer = Image.new("RGBA", (w, h))
     d = ImageDraw.Draw(layer)
-    x0, y0 = (w - box_w) // 2, int(h * 0.86) - box_h
+    x0, y0 = (w - box_w) // 2, int(h * (0.70 if h > w else 0.86)) - box_h
     d.rounded_rectangle([x0, y0, x0 + box_w, y0 + box_h], radius=size // 2, fill=(0, 0, 0, 120))
     for i, line in enumerate(lines):
         tw = d.textlength(line, font=font)
@@ -120,20 +134,37 @@ def render_caption(text: str, w: int, h: int) -> Image.Image:
 
 
 def render_title(title: str, w: int, h: int) -> Image.Image:
-    size = max(36, int(min(w, h) * 0.1))
-    font = load_font(size)
+    """Big hook headline, wrapped onto up to 3 lines, with a short underline."""
+    size = max(36, int(min(w, h) * (0.11 if h > w else 0.1)))
     layer = Image.new("RGBA", (w, h))
     d = ImageDraw.Draw(layer)
-    while d.textlength(title, font=font) > w * 0.88 and size > 20:
+
+    def wrap(font):
+        lines, cur = [], ""
+        for word in title.split():
+            trial = f"{cur} {word}".strip()
+            if d.textlength(trial, font=font) > w * 0.86 and cur:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = trial
+        return lines + [cur]
+
+    font = load_font(size)
+    lines = wrap(font)
+    while (len(lines) > 3 or max(d.textlength(l, font=font) for l in lines) > w * 0.9) and size > 20:
         size -= 4
         font = load_font(size)
-    tw = d.textlength(title, font=font)
-    y = h * 0.42 - size / 2
-    d.text(((w - tw) / 2, y), title, font=font, fill=(255, 255, 255, 255),
-           stroke_width=max(2, size // 20), stroke_fill=(0, 0, 0, 160))
+        lines = wrap(font)
+    line_h = int(size * 1.15)
+    y = h * (0.2 if h > w else 0.42) - line_h * len(lines) / 2
+    for i, line in enumerate(lines):
+        tw = d.textlength(line, font=font)
+        d.text(((w - tw) / 2, y + i * line_h), line, font=font, fill=(255, 255, 255, 255),
+               stroke_width=max(2, size // 14), stroke_fill=(0, 0, 0, 200))
     bar = int(min(w, h) * 0.12)
-    d.rectangle([(w - bar) / 2, y + size * 1.35, (w + bar) / 2, y + size * 1.35 + max(3, size // 14)],
-                fill=(255, 255, 255, 230))
+    by = y + line_h * len(lines) + size * 0.2
+    d.rectangle([(w - bar) / 2, by, (w + bar) / 2, by + max(4, size // 12)], fill=(255, 200, 60, 240))
     return layer
 
 
@@ -173,7 +204,7 @@ def render_video(timeline: list[TimelineScene], total: float, title: str, audio_
     for ts in timeline:
         if not captions:
             continue
-        chunks = caption_chunks(ts.scene.narration)
+        chunks = caption_chunks(ts.scene.narration, 5 if h > w else 7)
         speak = ts.narration_seconds or max(1.0, ts.duration - lead - 0.8)
         words = [max(1, len(c.split())) for c in chunks]
         t0 = lead
@@ -207,8 +238,8 @@ def render_video(timeline: list[TimelineScene], total: float, title: str, audio_
         local = t_global - ts.start
         f = source(i).frame(local / ts.duration)
         for c0, c1, layer in ts.captions:
-            if c0 - 0.2 <= local <= c1 + 0.2:
-                op = min(1.0, (local - (c0 - 0.2)) / 0.2, (c1 + 0.2 - local) / 0.2)
+            if c0 <= local <= c1:  # fade within the chunk's own span so chunks never overlap
+                op = min(1.0, (local - c0) / 0.12, (c1 - local) / 0.12)
                 f = alpha_over(f, layer, op)
         return f
 

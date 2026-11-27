@@ -163,6 +163,58 @@ def procedural_image(scene: Scene, w: int, h: int, seed: int) -> Image.Image:
             d.ellipse([x - r, y - r, x + r, y + r], fill=tuple(int(v) for v in col))
         layer = layer.filter(ImageFilter.GaussianBlur(h * 0.012))
         img = img + np.asarray(layer, dtype=np.float32) * 0.9
+    elif m == "office":
+        # wall + window with blinds, light shafts, desk with glowing monitor, mug and plant
+        img = _gradient([pal[0], pal[1], pal[0]], w, h)
+        wx0, wx1, wy0, wy1 = int(w * 0.52), int(w * 0.94), int(h * 0.08), int(h * 0.52)
+        sky = _gradient([pal[-1], pal[len(pal) // 2]], wx1 - wx0, wy1 - wy0)
+        img[wy0:wy1, wx0:wx1] = sky
+        slat = max(4, (wy1 - wy0) // 16)
+        rows = np.arange(wy1 - wy0)
+        shade = ((rows // slat) % 2 == 0) & ((rows % slat) < slat * 0.55)
+        img[wy0:wy1, wx0:wx1][shade] *= 0.35
+        img[wy0:wy0 + 6] = dark * 0.6
+        img[wy1 - 6:wy1, wx0:wx1] = dark * 0.6
+        # diagonal light shafts from the window across the wall
+        yy, xx = np.mgrid[0:h, 0:w]
+        shaft = (np.sin((xx * 0.6 + yy) / slat * np.pi / 2.2) > 0.2) & (xx < wx0) & (yy > wy0) \
+            & (yy < h * 0.78) & ((wx0 - xx) < (yy - wy0) * 1.4)
+        img[shaft] += bright * 0.12
+        pil = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+        d = ImageDraw.Draw(pil)
+        desk_y = int(h * 0.72)
+        deskc = tuple(int(v) for v in dark * 0.55)
+        d.rectangle([0, desk_y, w, h], fill=deskc)
+        d.rectangle([0, desk_y - 6, w, desk_y + 4], fill=tuple(int(v) for v in mid * 0.5))
+        # monitor
+        mx0, mx1 = int(w * 0.12), int(w * 0.5)
+        my1 = desk_y - int(h * 0.06)
+        my0 = my1 - int((mx1 - mx0) * 0.6)
+        d.rectangle([(mx0 + mx1) // 2 - w // 60, my1, (mx0 + mx1) // 2 + w // 60, desk_y], fill=(25, 25, 30))
+        d.rectangle([(mx0 + mx1) // 2 - w // 14, desk_y - 10, (mx0 + mx1) // 2 + w // 14, desk_y], fill=(25, 25, 30))
+        d.rounded_rectangle([mx0, my0, mx1, my1], radius=8, fill=(20, 20, 24))
+        sc = tuple(int(v) for v in np.minimum(bright * 0.9 + 30, 255))
+        d.rectangle([mx0 + 10, my0 + 10, mx1 - 10, my1 - 10], fill=sc)
+        for k in range(6):  # spreadsheet / chart rows on screen
+            yk = my0 + 22 + k * (my1 - my0 - 40) // 6
+            d.rectangle([mx0 + 22, yk, mx0 + 22 + int((mx1 - mx0 - 44) * rng.uniform(0.3, 0.9)), yk + 5],
+                        fill=tuple(int(v) for v in mid * 0.7))
+        # mug with steam, plant
+        ux = int(w * 0.6)
+        d.rounded_rectangle([ux, desk_y - h // 18, ux + w // 16, desk_y], radius=6, fill=(235, 235, 235))
+        d.arc([ux + w // 20, desk_y - h // 22, ux + w // 11, desk_y - h // 70], -90, 90, fill=(235, 235, 235), width=5)
+        px = int(w * 0.82)
+        d.rectangle([px, desk_y - h // 14, px + w // 12, desk_y], fill=tuple(int(v) for v in mid * 0.6))
+        for k in range(7):
+            a = -2.6 + k * 0.4
+            L = h * rng.uniform(0.08, 0.14)
+            cx = px + w // 24
+            d.line([cx, desk_y - h // 14, cx + L * np.cos(a), desk_y - h // 14 + L * np.sin(a)],
+                   fill=(40, 110, 70), width=max(4, w // 140))
+        pil = pil.filter(ImageFilter.GaussianBlur(1.2))
+        img = np.asarray(pil, dtype=np.float32)
+        img = _glow(img, (mx0 + mx1) / 2, (my0 + my1) / 2, (mx1 - mx0) * 0.6, bright * 0.25)
+        img = _glow(img, (wx0 + wx1) / 2, wy0, (wx1 - wx0) * 0.7, _hex(pal[-1]) * 0.25)
     else:  # geometric
         img = _gradient([pal[0], pal[1]], w, h)
         pil = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
