@@ -1,0 +1,74 @@
+# Job Agent settings - edit this file, no code changes needed.
+# Defaults below come from Nitin's resume; change them to match what you want.
+
+search:
+  queries:                      # job titles to search (each one is a separate search)
+    - sales data analyst
+    - sales operations analyst
+    - business intelligence analyst
+    - power bi analyst
+    - revenue analyst
+    - commercial analyst
+    - pricing analyst
+  where: Ontario                # Adzuna location text: a city, region or province
+  country: ca                   # Adzuna country code
+  max_days_old: 3               # only jobs posted in the last N days
+  results_per_query: 50
+
+# Company job boards to watch directly (official public APIs). Find the board name in the
+# company's careers URL: boards.greenhouse.io/<name>, jobs.lever.co/<name>, jobs.ashbyhq.com/<name>
+companies:
+  greenhouse: []                # e.g. [companyname]
+  lever: []
+  ashby: []
+  title_must_contain_any:       # company boards list every job; keep only these titles
+    - analyst
+    - analytics
+    - business intelligence
+    - power bi
+    - sales operations
+    - revenue operations
+    - pricing
+
+filters:
+  blocked_keywords:             # skip any job whose title contains one of these
+    - intern
+    - co-op
+    - student
+    - director
+    - vice president
+  locations_any: []             # e.g. [Toronto, Mississauga, Remote] - empty keeps all
+
+skills:                         # used for keyword scoring when no AI key is set
+  - power bi
+  - dax
+  - sql
+  - excel
+  - sage
+  - salesforce
+  - tableau
+  - sap
+  - python
+  - forecasting
+  - pipeline
+  - variance
+  - pricing
+  - crm
+  - erp
+
+priorities:                     # what the AI should reward when scoring
+  - Sales, revenue or commercial analytics for sales or finance leadership
+  - Power BI (DAX), SQL Server and advanced Excel as the main tools
+  - ERP/CRM reporting (Sage, SAP, Salesforce)
+  - Manufacturing, B2B or distribution companies
+  - Mid-level role, not senior management
+
+ai:
+  enabled: true                 # needs GEMINI_API_KEY; falls back to keyword scoring without it
+  model: gemini-2.5-flash
+  batch_size: 5                 # jobs per AI call (keep <= 5 for the free tier)
+  rate_limit_seconds: 7
+  min_score: 0                  # hide jobs scoring below this
+
+digest:
+  top_n: 25                     # how many new jobs go into data/digest.md each run

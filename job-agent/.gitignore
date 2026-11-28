@@ -1,0 +1,6 @@
+.env
+__pycache__/
+# Personal data stays out of the public repo. In your PRIVATE copy, delete these two lines
+# so GitHub Actions can read your profile and keep your job history.
+profile/context.md
+data/
